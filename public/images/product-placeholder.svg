@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-labelledby="title description">
+  <title id="title">Produto sem imagem</title>
+  <desc id="description">Ilustração neutra para produtos ainda sem fotografia.</desc>
+  <rect width="800" height="600" fill="#120B06"/>
+  <circle cx="400" cy="300" r="165" fill="#160D07" stroke="#E2E580" stroke-opacity=".35" stroke-width="4"/>
+  <path d="M300 300h200M400 200v200" stroke="#FFF6E6" stroke-opacity=".35" stroke-width="12" stroke-linecap="round"/>
+</svg>

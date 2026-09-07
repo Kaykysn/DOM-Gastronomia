@@ -1,0 +1,103 @@
+@import "tailwindcss";
+
+@theme {
+  --color-warm-black: #080604;
+  --color-warm-black-surface: #0D0906;
+  --color-warm-black-card: #120B06;
+
+  --color-soy: #1E0E01;
+  --color-soy-deep: #160D07;
+  --color-soy-dark: #100A06;
+  --color-soy-rich: #170C06;
+  --color-soy-subtle: #0B0704;
+  --color-soy-card: #140C07;
+
+  --color-rice: #FFF6E6;
+  --color-rice-dim: rgba(255, 246, 230, 0.72);
+  --color-rice-muted: rgba(255, 246, 230, 0.50);
+
+  --color-nori: #15281A;
+  --color-nori-deep: #0D1910;
+
+  --color-wasabi: #E2E580;
+  --color-wasabi-hover: #ECEE9D;
+  --color-wasabi-dim: #B7BA55;
+  --color-wasabi-subtle: rgba(226, 229, 128, 0.12);
+
+  --color-salmon: #FF8963;
+  --color-salmon-hover: #FFA284;
+  --color-salmon-subtle: rgba(255, 137, 99, 0.15);
+
+  --color-tuna: #AD2835;
+  --color-tuna-glow: #CC3342;
+
+  --font-korosu: 'Korosu', 'Cinzel Decorative', 'Cinzel', 'Shippori Mincho', serif;
+  --font-display: 'Cinzel', serif;
+  --font-japanese: 'Shippori Mincho', serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+}
+
+/* Fallback & Custom Font-face for Korosu */
+@font-face {
+  font-family: 'Korosu';
+  src: local('Korosu'), local('Cinzel Decorative');
+  font-display: swap;
+}
+
+/* Subtle Washi paper grain texture overlay */
+.washi-grain {
+  background-image: radial-gradient(rgba(255, 246, 230, 0.02) 1px, transparent 0);
+  background-size: 24px 24px;
+}
+
+/* Lantern ambient glow */
+.lantern-glow {
+  box-shadow: 0 0 60px 15px rgba(243, 156, 18, 0.09);
+}
+
+.lantern-warmth {
+  box-shadow: 0 0 80px 25px rgba(221, 135, 54, 0.12);
+}
+
+/* Discreet luxury scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #080604;
+}
+::-webkit-scrollbar-thumb {
+  background: #271407;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #E2E580;
+}
+
+/* Smooth text selections */
+::selection {
+  background: #E2E580;
+  color: #080604;
+}
+
+/* Subtle mist drift animation */
+@keyframes mistDrift {
+  0% { transform: translateX(-5%) translateY(0); opacity: 0.15; }
+  50% { transform: translateX(5%) translateY(-8px); opacity: 0.28; }
+  100% { transform: translateX(-5%) translateY(0); opacity: 0.15; }
+}
+
+.animate-mist {
+  animation: mistDrift 18s ease-in-out infinite;
+}
+
+/* Subtle pulse for open status indicator */
+@keyframes pulseGlow {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.6; transform: scale(1.15); }
+}
+
+.animate-pulse-glow {
+  animation: pulseGlow 2.5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}

@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="pt-BR" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    
+    <!-- SEO Primário -->
+    <title>DOM Gastronomia | Restaurante em Campos dos Goytacazes</title>
+    <meta name="description" content="DOM Gastronomia em Campos dos Goytacazes. Uma experiência gastronômica contemporânea e sushi bar no Parque Tamandaré." />
+    <meta name="keywords" content="DOM Gastronomia, restaurante japones Campos dos Goytacazes, sushi bar Campos RJ, Parque Tamandare gastronomia, alta gastronomia" />
+    <meta name="author" content="DOM Gastronomia" />
+    <meta name="theme-color" content="#080604" />
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="restaurant.restaurant" />
+    <meta property="og:title" content="DOM Gastronomia | Restaurante em Campos dos Goytacazes" />
+    <meta property="og:description" content="DOM Gastronomia em Campos dos Goytacazes. Uma experiência gastronômica contemporânea e sushi bar no Parque Tamandaré." />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:site_name" content="DOM Gastronomia" />
+
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="DOM Gastronomia | Restaurante em Campos dos Goytacazes" />
+    <meta name="twitter:description" content="DOM Gastronomia em Campos dos Goytacazes. Uma experiência gastronômica contemporânea e sushi bar no Parque Tamandaré." />
+
+    <!-- Google Fonts Preconnect -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    
+    <!-- Tipografia Refinada -->
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Cinzel:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400&family=Shippori+Mincho:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Schema.org JSON-LD Estruturado para Restaurante -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Restaurant",
+      "name": "DOM Gastronomia",
+      "description": "Restaurante contemporâneo e sushi bar noturno no Parque Tamandaré, Campos dos Goytacazes - RJ.",
+      "image": "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4",
+      "telephone": "+5522998402503",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "Rua Mariano de Brito, 98",
+        "addressLocality": "Campos dos Goytacazes",
+        "addressRegion": "RJ",
+        "postalCode": "28035-055",
+        "addressCountry": "BR"
+      },
+      "geo": {
+        "@type": "GeoCoordinates",
+        "latitude": -21.7615,
+        "longitude": -41.3323
+      },
+      "servesCuisine": [
+        "Japanese",
+        "Contemporary",
+        "Sushi",
+        "Asian Fusion"
+      ],
+      "priceRange": "$$$",
+      "openingHoursSpecification": [
+        {
+          "@type": "OpeningHoursSpecification",
+          "dayOfWeek": ["Tuesday", "Wednesday", "Thursday", "Sunday"],
+          "opens": "18:30",
+          "closes": "00:00"
+        },
+        {
+          "@type": "OpeningHoursSpecification",
+          "dayOfWeek": ["Friday", "Saturday"],
+          "opens": "18:30",
+          "closes": "01:00"
+        }
+      ],
+      "sameAs": [
+        "https://instagram.com/dom_gastronomia"
+      ]
+    }
+    </script>
+  </head>
+  <body class="bg-[#080604] text-[#FFF6E6] antialiased selection:bg-[#E2E580] selection:text-[#080604] overflow-x-hidden">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

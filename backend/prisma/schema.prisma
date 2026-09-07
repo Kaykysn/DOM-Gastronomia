@@ -1,0 +1,186 @@
+// Schema do banco — DOM Gastronomia
+// Nível B: apenas o necessário para reservas + um admin. Sem multi-tenant,
+// sem pagamento, sem dado pessoal sensível além do estritamente operacional.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum AdminRole {
+  ADMIN
+}
+
+enum ReservationStatus {
+  PENDENTE
+  CONFIRMADA
+  CANCELADA
+  CONCLUIDA
+}
+
+enum ExperienceType {
+  SALAO
+  SUSHI_BAR
+  OMAKASE
+  COMEMORACAO
+}
+
+model Admin {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  passwordHash String
+  role         AdminRole @default(ADMIN)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  auditLogs    AuditLog[]
+  reservations Reservation[]
+  sessions     AdminSession[]
+
+  @@map("admins")
+}
+
+model AdminSession {
+  id        String    @id @default(cuid())
+  adminId   String
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  admin Admin @relation(fields: [adminId], references: [id], onDelete: Cascade)
+
+  @@index([adminId])
+  @@index([expiresAt])
+  @@map("admin_sessions")
+}
+
+model Category {
+  id            String   @id @default(cuid())
+  name          String
+  slug          String   @unique
+  description   String?
+  japaneseTitle String?
+  sortOrder     Int      @default(0)
+  active        Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  products Product[]
+
+  @@map("categories")
+}
+
+model Product {
+  id             String   @id @default(cuid())
+  categoryId     String
+  name           String
+  slug           String   @unique
+  japaneseName   String?
+  description    String
+  priceCents     Int?
+  priceOnRequest Boolean  @default(false)
+  pairing        String?
+  tag            String?
+  featured       Boolean  @default(false)
+  active         Boolean  @default(true)
+  sortOrder      Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  category Category       @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  images   ProductImage[]
+
+  @@index([categoryId])
+  @@index([active])
+  @@index([featured])
+  @@index([slug])
+  @@map("products")
+}
+
+model ProductImage {
+  id         String   @id @default(cuid())
+  productId  String
+  storageKey String
+  url        String
+  altText    String?
+  sortOrder  Int      @default(0)
+  createdAt  DateTime @default(now())
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId])
+  @@map("product_images")
+}
+
+model Reservation {
+  id         String            @id @default(cuid())
+  name       String
+  phone      String
+  date       String // formato YYYY-MM-DD, validado na camada de aplicação
+  time       String // formato HH:mm, validado na camada de aplicação
+  guests     Int
+  experience ExperienceType    @default(SALAO)
+  notes      String?
+  status     ReservationStatus @default(PENDENTE)
+  createdAt  DateTime          @default(now())
+  updatedAt  DateTime          @updatedAt
+
+  handledByAdminId String?
+  handledByAdmin   Admin?  @relation(fields: [handledByAdminId], references: [id], onDelete: SetNull)
+
+  @@index([date])
+  @@index([status])
+  @@index([experience])
+  @@map("reservations")
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  adminId    String
+  action     String
+  entityType String
+  entityId   String
+  metadata   Json?
+  createdAt  DateTime @default(now())
+
+  admin Admin @relation(fields: [adminId], references: [id], onDelete: Restrict)
+
+  @@index([adminId])
+  @@index([entityType, entityId])
+  @@index([createdAt])
+  @@map("audit_logs")
+}
+
+// Registro simples de tentativas para rate limiting persistente
+// (sobrevive a reinícios do processo — mais confiável que memória em produção)
+model RateLimitAttempt {
+  id        String   @id @default(cuid())
+  key       String // ex: "login:ip:1.2.3.4" ou "reservation:ip:1.2.3.4"
+  createdAt DateTime @default(now())
+
+  @@index([key, createdAt])
+  @@map("rate_limit_attempts")
+}
+
+// Contador atômico, compartilhado entre instâncias. Chave contém HMAC do IP, não o IP.
+model RateLimitBucket {
+  key       String   @id
+  count     Int      @default(1)
+  expiresAt DateTime
+  @@index([expiresAt])
+  @@map("rate_limit_buckets")
+}
+
+// Outbox: não perde a referência da imagem se o Cloudinary estiver indisponível.
+model StorageDeletion {
+  storageKey    String   @id
+  attempts      Int      @default(0)
+  nextAttemptAt DateTime @default(now())
+  createdAt     DateTime @default(now())
+  @@index([nextAttemptAt])
+  @@map("storage_deletions")
+}
