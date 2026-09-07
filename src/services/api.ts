@@ -31,7 +31,9 @@ async function request<T>(endpoint: string, options: RequestOptions = {}): Promi
   if (fetchOptions.body && !(fetchOptions.body instanceof FormData)) {
     requestHeaders.set('Content-Type', 'application/json');
   }
-  const timeout = AbortSignal.timeout(fetchOptions.body instanceof FormData ? 60_000 : 15_000);
+  // GET do cardápio tolera a inicialização do servidor gratuito. Escritas não são repetidas.
+  const isMenuRead = endpoint.startsWith('/api/menu/') && (!fetchOptions.method || fetchOptions.method === 'GET');
+  const timeout = AbortSignal.timeout(isMenuRead ? 75_000 : fetchOptions.body instanceof FormData ? 60_000 : 15_000);
   let response: Response;
   try {
     response = await fetch(url, {

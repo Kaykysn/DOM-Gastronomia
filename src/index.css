@@ -101,3 +101,13 @@
 .animate-pulse-glow {
   animation: pulseGlow 2.5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }
+
+/* Mantém a composição, sem animar camadas grandes no celular. */
+@media (max-width: 767px), (pointer: coarse), (prefers-reduced-motion: reduce) {
+  .dom-atmosphere .animate-mist,
+  .dom-atmosphere .animate-pulse-glow { animation: none; }
+  .dom-atmosphere .will-change-transform { will-change: auto; transition: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html.scroll-smooth { scroll-behavior: auto; }
+}

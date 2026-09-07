@@ -16,102 +16,65 @@ import { resolveProductImage } from '../utils/productImage';
  * Agora conecta à API real do backend.
  */
 
-// Cache simples em memória para evitar requisições repetidas
-const categoryCache = new Map<string, MenuCategory[]>();
-const productCache = new Map<string, Product[]>();
+// Cache em memória: compartilha requisições simultâneas e expira em 30 segundos.
+const menuCache = new Map<string, { promise: Promise<unknown>; expires: number }>();
 window.addEventListener('menu-updated', clearDataCache);
 import.meta.hot?.dispose(() => window.removeEventListener('menu-updated', clearDataCache));
-let cacheExpiresAt = 0;
-function refreshExpiredCache() {
-  if (Date.now() >= cacheExpiresAt) {
-    categoryCache.clear(); productCache.clear();
-    cacheExpiresAt = Date.now() + 30_000;
-  }
-  if (productCache.size >= 100) productCache.clear();
+
+function cached<T>(key: string, fetchData: () => Promise<T>): Promise<T> {
+  const existing = menuCache.get(key);
+  if (existing && existing.expires > Date.now()) return existing.promise as Promise<T>;
+  if (menuCache.size >= 100) menuCache.clear();
+  const entry = { promise: Promise.resolve().then(fetchData), expires: Infinity };
+  menuCache.set(key, entry);
+  void entry.promise.then(() => { entry.expires = Date.now() + 30_000; }, () => {
+    if (menuCache.get(key) === entry) menuCache.delete(key);
+  });
+  return entry.promise;
 }
 
-function cacheKey(params: Record<string, unknown>): string {
-  return JSON.stringify(params);
+export function getCategories(): Promise<MenuCategory[]> {
+  return cached('categories', async () => (await apiGetCategories()).map(c => ({
+    id: c.slug, name: c.name, japaneseTitle: c.japaneseTitle ?? undefined,
+    description: c.description ?? '',
+  })));
 }
 
-// ===== CARDÁPIO =====
-
-export async function getCategories(): Promise<MenuCategory[]> {
-  refreshExpiredCache();
-  const cacheK = 'categories:all';
-  if (categoryCache.has(cacheK)) {
-    return categoryCache.get(cacheK)!;
-  }
-  
-  try {
-    const apiCategories = await apiGetCategories();
-    const categories: MenuCategory[] = apiCategories.map(c => ({
-      id: c.slug,
-      name: c.name,
-      japaneseTitle: c.japaneseTitle ?? undefined,
-      description: c.description ?? '',
-    }));
-    categoryCache.set(cacheK, categories);
-    return categories;
-  } catch (error) { throw error; }
+export interface ProductPage {
+  items: Product[];
+  page: number;
+  totalPages: number;
+  total: number;
 }
 
-export async function getProducts(category?: string, query?: string): Promise<Product[]> {
-  refreshExpiredCache();
+export function getProductsPage(category?: string, query?: string, page = 1): Promise<ProductPage> {
   const params = {
     category: category && category !== 'todos' ? category : undefined,
     search: query?.trim() || undefined,
-    page: 1,
-    pageSize: 50,
+    page, pageSize: 12,
   };
-  
-  const cacheK = cacheKey(params);
-  if (productCache.has(cacheK)) {
-    return productCache.get(cacheK)!;
-  }
-  
-  try {
+  return cached(JSON.stringify(params), async () => {
     const result = await apiGetProducts(params);
-    const items = [...result.items];
-    for (let page = 2; page <= result.totalPages; page++) {
-      const next = await apiGetProducts({ ...params, page });
-      items.push(...next.items);
-      if (!next.items.length) break;
-    }
-    const products: Product[] = items.map(p => ({
-      id: p.id,
-      name: p.name,
-      slug: p.slug,
-      category: p.categorySlug,
-      japaneseName: p.japaneseName ?? undefined,
-      description: p.description,
+    return { ...result, items: result.items.map(p => ({
+      id: p.id, name: p.name, slug: p.slug, category: p.categorySlug,
+      japaneseName: p.japaneseName ?? undefined, description: p.description,
       price: formatPrice(p.priceCents, p.priceOnRequest),
-      image: resolveProductImage(p.slug, p.images),
-      featured: p.featured,
-      available: true,
-      tags: p.tag ? [p.tag] : [],
-      pairing: p.pairing ?? undefined,
-    }));
-    productCache.set(cacheK, products);
-    return products;
-  } catch (error) { throw error; }
+      image: resolveProductImage(p.slug, p.images), featured: p.featured,
+      available: true, tags: p.tag ? [p.tag] : [], pairing: p.pairing ?? undefined,
+    })) };
+  });
 }
 
-export async function getFeaturedProducts(): Promise<FeaturedDish[]> {
-  try {
-    // Para destaques, buscamos produtos com featured=true
+export function getFeaturedProducts(): Promise<FeaturedDish[]> {
+  return cached('featured', async () => {
     const result = await apiGetProducts({ featured: true, page: 1, pageSize: 10 });
     return result.items.map(p => ({
-      id: p.id,
-      title: p.name,
-      japaneseTitle: p.japaneseName ?? undefined,
-      subtitle: p.tag ?? '',
-      description: p.description,
-      image: resolveProductImage(p.slug, p.images),
-      tag: p.tag ?? 'Destaque',
+      id: p.id, title: p.name, japaneseTitle: p.japaneseName ?? undefined,
+      subtitle: p.tag ?? '', description: p.description,
+      image: resolveProductImage(p.slug, p.images), tag: p.tag ?? 'Destaque',
       pairing: p.pairing ?? '',
     }));
-  } catch (error) { throw error; }
+  });
 }
 
 // ===== INFO DO RESTAURANTE =====
@@ -229,6 +192,5 @@ function formatPrice(priceCents: number | null, priceOnRequest: boolean): string
 
 // Função para limpar cache (útil após mutações admin)
 export function clearDataCache(): void {
-  categoryCache.clear();
-  productCache.clear();
+  menuCache.clear();
 }

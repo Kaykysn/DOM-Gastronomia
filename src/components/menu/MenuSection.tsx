@@ -1,8 +1,10 @@
-import { useState, useEffect } from 'react';
-import { getCategories, getProducts } from '../../services/dataService';
+import { ResponsiveImage } from '../common/ResponsiveImage';
+import { useState, useEffect, useRef } from 'react';
+import { getCategories, getProductsPage } from '../../services/dataService';
 import type { Product, MenuCategory } from '../../types';
 import { ProductCard } from './ProductCard';
 import { Wine, X, Search, ChevronRight, Info } from 'lucide-react';
+import { LoadingNotice } from '../common/LoadingNotice';
 import { handleImageError } from '../../utils/productImage';
 
 export const MenuSection = () => {
@@ -15,23 +17,61 @@ export const MenuSection = () => {
   const [error, setError] = useState(false);
   const [retryKey, setRetryKey] = useState(0);
 
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [moreError, setMoreError] = useState(false);
+  const generation = useRef(0);
+  const pendingMore = useRef(false);
+
   useEffect(() => {
     let current = true;
+    generation.current++;
+    pendingMore.current = false;
+    setLoadingMore(false);
+    setMoreError(false);
     setLoading(true);
     setError(false);
     const timer = setTimeout(() => {
-      Promise.all([getCategories(), getProducts(activeCategory, searchQuery)])
+      Promise.all([getCategories(), getProductsPage(activeCategory, searchQuery)])
         .then(([categoryList, productList]) => {
           if (!current) return;
           setCategories([{ id: 'todos', name: 'Todos', description: '' }, ...categoryList]);
-          setProducts(productList);
+          setProducts(productList.items);
+          setPage(productList.page);
+          setTotalPages(productList.totalPages);
         })
         .catch(() => { if (current) setError(true); })
         .finally(() => { if (current) setLoading(false); });
     }, searchQuery ? 300 : 0);
-    return () => { current = false; clearTimeout(timer); };
+    return () => { current = false; generation.current++; clearTimeout(timer); };
   }, [activeCategory, searchQuery, retryKey]);
 
+
+  const loadMore = async () => {
+    if (pendingMore.current || loading || page >= totalPages) return;
+    pendingMore.current = true;
+    const version = generation.current;
+    setLoadingMore(true);
+    setMoreError(false);
+    try {
+      const result = await getProductsPage(activeCategory, searchQuery, page + 1);
+      if (version !== generation.current) return;
+      setProducts(previous => {
+        const ids = new Set(previous.map(product => product.id));
+        return [...previous, ...result.items.filter(product => !ids.has(product.id))];
+      });
+      setPage(result.page);
+      setTotalPages(result.totalPages);
+    } catch {
+      if (version === generation.current) setMoreError(true);
+    } finally {
+      if (version === generation.current) {
+        pendingMore.current = false;
+        setLoadingMore(false);
+      }
+    }
+  };
 
   return (
     <section id="menu" className="relative py-32 bg-[#100A06] border-t border-[#FFF6E6]/[0.06] overflow-hidden">
@@ -111,7 +151,7 @@ export const MenuSection = () => {
 
         {/* Product Cards Grid */}
         {loading ? (
-          <div className="py-16 text-center text-sm text-[#FFF6E6]/60">Carregando cardápio...</div>
+          <div className="py-16 text-center text-sm text-[#FFF6E6]/60"><LoadingNotice label="Carregando cardápio..." /></div>
         ) : error ? (
           <div className="mx-auto max-w-md rounded-sm border border-[#FF8963]/30 bg-[#140C07]/70 py-12 text-center"><p className="mb-4 text-sm text-[#FFF6E6]/70">Não foi possível carregar o cardápio.</p><button onClick={() => setRetryKey((value) => value + 1)} className="text-xs uppercase tracking-wider text-[#E2E580]">Tentar novamente</button></div>
         ) : products.length > 0 ? (
@@ -137,6 +177,16 @@ export const MenuSection = () => {
               className="text-xs text-[#E2E580] hover:underline uppercase tracking-wider font-sans cursor-pointer"
             >
               Ver todas as criações
+            </button>
+          </div>
+        )}
+
+        {!loading && !error && page < totalPages && (
+          <div className="mt-8 text-center text-[#FFF6E6]/80">
+            {moreError && <p role="alert" className="mb-3 text-sm">Não foi possível carregar os próximos pratos. Tente novamente.</p>}
+            <button type="button" onClick={loadMore} disabled={loadingMore}
+              className="rounded-sm border border-[#E2E580]/50 px-6 py-3 text-sm text-[#E2E580] disabled:opacity-50">
+              {loadingMore ? 'Carregando...' : moreError ? 'Tentar carregar mais' : 'Carregar mais pratos'}
             </button>
           </div>
         )}
@@ -189,7 +239,7 @@ export const MenuSection = () => {
             </button>
 
             <div className="h-60 overflow-hidden relative">
-              <img
+              <ResponsiveImage
                 src={selectedProduct.image}
                 alt={selectedProduct.name}
                 className="w-full h-full object-cover filter brightness-95"

@@ -17,15 +17,12 @@ import { ContactSection } from './components/contact/ContactSection';
 import { ReservationModal } from './components/ReservationModal';
 import { ConciergeFloating } from './components/ConciergeFloating';
 import { SakuraPetals } from './components/effects/SakuraPetals';
-import { Preloader } from './components/common/Preloader';
 
 export function App() {
   const [reservationModalOpen, setReservationModalOpen] = useState(false);
 
   return (
     <div className="min-h-screen bg-[#080604] text-[#FFF6E6] font-sans selection:bg-[#E2E580] selection:text-[#080604] relative overflow-x-hidden">
-      {/* Preloader de Revelação Ágil */}
-      <Preloader />
 
       {/* Partículas Ambientais Globais de Pétalas de Sakura em Todo o Site */}
       <SakuraPetals />
@@ -34,7 +31,7 @@ export function App() {
       <Navbar onOpenReservation={() => setReservationModalOpen(true)} />
 
       <main id="main-content">
-        {/* 1. HERO CINEMATOGRÁFICO (105vh, Parallax, Partículas Canvas 60fps, Névoa) */}
+        {/* 1. HERO CINEMATOGRÁFICO (Parallax e partículas adaptados ao dispositivo) */}
         <Hero onOpenReservation={() => setReservationModalOpen(true)} />
 
         {/* 2. A EXPERIÊNCIA DOM (Layout assimétrico, detalhe arquitetônico) */}

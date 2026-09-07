@@ -1,7 +1,9 @@
+import { ResponsiveImage } from '../common/ResponsiveImage';
 import { useEffect, useState } from 'react';
 import { getFeaturedProducts } from '../../services/dataService';
 import type { FeaturedDish } from '../../types';
 import { ChevronLeft, ChevronRight, Wine, Sparkles } from 'lucide-react';
+import { LoadingNotice } from '../common/LoadingNotice';
 import { handleImageError } from '../../utils/productImage';
 
 export const FeaturedDishes = () => {
@@ -10,9 +12,16 @@ export const FeaturedDishes = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
 
+  const [retryKey, setRetryKey] = useState(0);
   useEffect(() => {
-    getFeaturedProducts().then(setDishes).catch(() => setError(true)).finally(() => setLoading(false));
-  }, []);
+    let current = true;
+    setLoading(true);
+    setError(false);
+    getFeaturedProducts().then(data => { if (current) { setDishes(data); setCurrentIndex(0); } })
+      .catch(() => { if (current) setError(true); })
+      .finally(() => { if (current) setLoading(false); });
+    return () => { current = false; };
+  }, [retryKey]);
 
   const prev = () => {
     setCurrentIndex((prev) => (prev === 0 ? dishes.length - 1 : prev - 1));
@@ -24,8 +33,9 @@ export const FeaturedDishes = () => {
 
   const currentDish = dishes[currentIndex];
 
-  if (loading) return <section className="bg-[#160D07] py-24 text-center text-[#FFF6E6]/60">Carregando destaques...</section>;
-  if (error || !currentDish) return <section className="bg-[#160D07] py-24 text-center text-[#FFF6E6]/60">Não foi possível carregar os destaques.</section>;
+  if (loading) return <section className="bg-[#160D07] py-24 text-center text-[#FFF6E6]/60"><LoadingNotice label="Carregando destaques..." /></section>;
+  if (error) return <section className="bg-[#160D07] py-24 text-center text-[#FFF6E6]/60"><p>Não foi possível carregar os destaques.</p><button className="mt-4 text-[#E2E580]" onClick={() => setRetryKey(value => value + 1)}>Tentar novamente</button></section>;
+  if (!currentDish) return null;
 
   return (
     <section className="relative py-32 bg-[#160D07] border-t border-[#FFF6E6]/[0.06] overflow-hidden">
@@ -82,7 +92,7 @@ export const FeaturedDishes = () => {
           {/* Large Dish Image Frame (Ocupa 58% da largura = entre 45% e 65%) */}
           <div className="lg:col-span-7 relative group">
             <div className="relative overflow-hidden rounded-sm border border-[#FFF6E6]/15 bg-[#120B06] shadow-2xl h-[380px] sm:h-[480px]">
-              <img
+              <ResponsiveImage
                 key={currentDish.id}
                 src={currentDish.image}
                 alt={currentDish.title}

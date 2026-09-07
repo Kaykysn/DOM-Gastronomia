@@ -1,3 +1,4 @@
+import { ResponsiveImage } from '../common/ResponsiveImage';
 import { GlassWater, Sparkles, Wine } from 'lucide-react';
 
 export const DrinksSection = () => {
@@ -94,7 +95,7 @@ export const DrinksSection = () => {
           {/* Fotografia Ultradark: Copo Iluminado por Luz Âmbar Lateral */}
           <div className="lg:col-span-6 relative group">
             <div className="relative h-[480px] sm:h-[580px] rounded-[2px] overflow-hidden border border-[#FFF6E6]/15 bg-[#100A06] shadow-2xl">
-              <img
+              <ResponsiveImage
                 src="https://images.unsplash.com/photo-1551024709-8f23befc6f87?auto=format&fit=crop&w=1200&q=85"
                 alt="Coquetel autoral em copo de cristal iluminado por luz âmbar lateral"
                 className="w-full h-full object-cover filter brightness-[0.82] contrast-[1.18] transition-transform duration-700 group-hover:scale-103"

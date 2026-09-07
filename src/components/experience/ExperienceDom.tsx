@@ -1,3 +1,4 @@
+import { ResponsiveImage } from '../common/ResponsiveImage';
 export const ExperienceDom = () => {
   return (
     <section id="experiencia" className="relative py-36 bg-[#0D0805] overflow-hidden border-t border-[#FFF6E6]/[0.06]">
@@ -52,7 +53,7 @@ export const ExperienceDom = () => {
           {/* Imagem Maior com Sangria Lateral */}
           <div className="lg:col-span-8 lg:-mr-12 z-10 group">
             <div className="relative overflow-hidden rounded-[2px] border border-[#FFF6E6]/15 bg-[#140C07] shadow-2xl h-[440px] sm:h-[560px]">
-              <img
+              <ResponsiveImage
                 src="https://images.unsplash.com/photo-1579871494447-9811cf80d66c?auto=format&fit=crop&w=1400&q=85"
                 alt="Alta precisão gastronômica no DOM"
                 className="w-full h-full object-cover filter brightness-[0.88] contrast-[1.08] transition-transform duration-700 group-hover:scale-103"
@@ -75,7 +76,7 @@ export const ExperienceDom = () => {
           {/* Imagem Menor Sobreposta Criando Profundidade Tridimensional */}
           <div className="lg:col-span-5 lg:-ml-6 z-20 mt-8 lg:mt-24 space-y-6">
             <div className="relative overflow-hidden rounded-[2px] border-2 border-[#0D0805] bg-[#140C07] shadow-2xl group">
-              <img
+              <ResponsiveImage
                 src="https://images.unsplash.com/photo-1552611052-33e04de081de?auto=format&fit=crop&w=800&q=85"
                 alt="Ambiente noturno com madeira escura e lanternas"
                 className="w-full h-[280px] sm:h-[340px] object-cover filter brightness-[0.82] transition-transform duration-700 group-hover:scale-104"

@@ -1,3 +1,4 @@
+import { ResponsiveImage } from '../common/ResponsiveImage';
 import { RESTAURANT_INFO } from '../../data/restaurantData';
 import { MapPin, Phone, Clock, ExternalLink, Compass, Navigation, Car } from 'lucide-react';
 
@@ -111,7 +112,7 @@ export const LocationSection = () => {
           {/* Cartão Visual Leve com Opções de Rota (Waze, Uber) */}
           <div className="lg:col-span-6 rounded-sm border border-[#FFF6E6]/15 bg-[#120B06] overflow-hidden shadow-2xl flex flex-col">
             <div className="relative h-64 sm:h-72 w-full overflow-hidden">
-              <img
+              <ResponsiveImage
                 src="https://images.unsplash.com/photo-1526778548025-fa2f459cd5c1?auto=format&fit=crop&w=1000&q=85"
                 alt="Mapa estilizado do Parque Tamandaré"
                 className="w-full h-full object-cover filter brightness-[0.45] contrast-[1.1]"

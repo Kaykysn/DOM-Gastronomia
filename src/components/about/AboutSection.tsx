@@ -1,3 +1,4 @@
+import { ResponsiveImage } from '../common/ResponsiveImage';
 import { RESTAURANT_INFO } from '../../data/restaurantData';
 import { Sparkles, MapPin, Clock, Wine, Flame } from 'lucide-react';
 
@@ -30,7 +31,7 @@ export const AboutSection = () => {
           {/* Imagem Grande de Destaque */}
           <div className="lg:col-span-6 relative group">
             <div className="relative overflow-hidden rounded-sm border border-[#FFF6E6]/15 bg-[#140C07] shadow-2xl h-[420px] sm:h-[500px]">
-              <img
+              <ResponsiveImage
                 src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1200&q=85"
                 alt="Fachada e salão intimista do DOM Gastronomia"
                 className="w-full h-full object-cover filter brightness-[0.88] contrast-[1.05] transition-transform duration-700 group-hover:scale-103"

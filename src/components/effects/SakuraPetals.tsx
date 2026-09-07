@@ -34,17 +34,20 @@ export const SakuraPetals = () => {
 
     // Check prefers-reduced-motion
     const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-    let isReducedMotion = motionQuery.matches;
+    const mobileQuery = window.matchMedia('(pointer: coarse), (max-width: 767px)');
+    let isReducedMotion = motionQuery.matches || mobileQuery.matches;
 
-    const handleMotionChange = (e: MediaQueryListEvent) => {
-      isReducedMotion = e.matches;
+    const handleMotionChange = () => {
+      isReducedMotion = motionQuery.matches || mobileQuery.matches;
+      restart();
     };
     motionQuery.addEventListener('change', handleMotionChange);
+    mobileQuery.addEventListener('change', handleMotionChange);
 
     let width = (canvas.width = window.innerWidth);
     let height = (canvas.height = window.innerHeight);
     let animId: number;
-    let isHidden = false;
+    let isHidden = document.hidden;
     let windGust = 0;
     let windTarget = 0;
     let windTimer = 0;
@@ -53,13 +56,16 @@ export const SakuraPetals = () => {
       if (!canvas) return;
       width = canvas.width = window.innerWidth;
       height = canvas.height = window.innerHeight;
+      restart();
     };
 
     const handleVisibilityChange = () => {
       isHidden = document.hidden;
+      restart();
     };
 
     const handleMouseMove = (e: MouseEvent) => {
+      if (isReducedMotion) return;
       mouseRef.current.x = e.clientX;
       mouseRef.current.y = e.clientY;
     };
@@ -150,10 +156,7 @@ export const SakuraPetals = () => {
     }
 
     const render = () => {
-      if (isHidden) {
-        animId = requestAnimationFrame(render);
-        return;
-      }
+      if (isHidden) return;
 
       ctx.clearRect(0, 0, width, height);
 
@@ -174,7 +177,6 @@ export const SakuraPetals = () => {
           ctx.fill();
           ctx.restore();
         }
-        animId = requestAnimationFrame(render);
         return;
       }
 
@@ -266,13 +268,18 @@ export const SakuraPetals = () => {
       animId = requestAnimationFrame(render);
     };
 
-    animId = requestAnimationFrame(render);
+    function restart() {
+      cancelAnimationFrame(animId);
+      if (!isHidden) animId = requestAnimationFrame(render);
+    }
+    restart();
 
     return () => {
       window.removeEventListener('resize', handleResize);
       window.removeEventListener('mousemove', handleMouseMove);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
       motionQuery.removeEventListener('change', handleMotionChange);
+      mobileQuery.removeEventListener('change', handleMotionChange);
       cancelAnimationFrame(animId);
     };
   }, []);

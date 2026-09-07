@@ -1,3 +1,4 @@
+import { ResponsiveImage } from '../common/ResponsiveImage';
 export const GastronomicImpact = () => {
   return (
     <section className="relative py-36 bg-[#0E0905] border-t border-[#FFF6E6]/10 overflow-hidden">
@@ -24,7 +25,7 @@ export const GastronomicImpact = () => {
           {/* Fotografia Principal em Grande Escala */}
           <div className="lg:col-span-8 group relative">
             <div className="relative h-[440px] sm:h-[580px] rounded-sm overflow-hidden border border-[#FFF6E6]/15 bg-[#120B06] shadow-2xl">
-              <img
+              <ResponsiveImage
                 src="https://images.unsplash.com/photo-1579871494447-9811cf80d66c?auto=format&fit=crop&w=1600&q=85"
                 alt="Alta gastronomia no DOM"
                 className="w-full h-full object-cover filter brightness-[0.85] contrast-[1.1] transition-transform duration-700 group-hover:scale-103"
@@ -60,7 +61,7 @@ export const GastronomicImpact = () => {
           {/* Coluna Lateral de Fotos Menores com Deslocamento Vertical */}
           <div className="lg:col-span-4 space-y-8 lg:-mt-12">
             <div className="relative h-[260px] rounded-sm overflow-hidden border border-[#FFF6E6]/15 bg-[#120B06] group shadow-xl">
-              <img
+              <ResponsiveImage
                 src="https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=85"
                 alt="Brasa e cortes nobres"
                 className="w-full h-full object-cover filter brightness-[0.85] group-hover:scale-104 transition-transform duration-700"
@@ -79,7 +80,7 @@ export const GastronomicImpact = () => {
             </div>
 
             <div className="relative h-[260px] rounded-sm overflow-hidden border border-[#FFF6E6]/15 bg-[#120B06] group shadow-xl">
-              <img
+              <ResponsiveImage
                 src="https://images.unsplash.com/photo-1551024709-8f23befc6f87?auto=format&fit=crop&w=800&q=85"
                 alt="Coquetelaria autoral"
                 className="w-full h-full object-cover filter brightness-[0.85] group-hover:scale-104 transition-transform duration-700"

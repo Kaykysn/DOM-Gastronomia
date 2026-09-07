@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { ResponsiveImage } from '../common/ResponsiveImage';
+import { useEffect, useRef } from 'react';
 import type { AtmosphereSettings } from '../../types';
 
 export const JapaneseAtmosphere = ({
@@ -8,72 +9,60 @@ export const JapaneseAtmosphere = ({
   enableMouse = true,
 }: AtmosphereSettings) => {
   const containerRef = useRef<HTMLDivElement>(null);
-  const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
-  const [isReducedMotion, setIsReducedMotion] = useState(false);
-  const [isMobile, setIsMobile] = useState(false);
-
-  // Check user preferences and device capabilities
   useEffect(() => {
-    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-    setIsReducedMotion(motionQuery.matches);
-    const handleMotionChange = (e: MediaQueryListEvent) => setIsReducedMotion(e.matches);
-    motionQuery.addEventListener('change', handleMotionChange);
-
-    const checkMobile = () => {
-      setIsMobile(window.innerWidth < 768 || 'ontouchstart' in window);
+    const container = containerRef.current;
+    if (!container || !enableMouse) return;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const coarse = window.matchMedia('(pointer: coarse), (max-width: 767px)');
+    let frame = 0;
+    let x = 0, y = 0, targetX = 0, targetY = 0;
+    const stop = () => { cancelAnimationFrame(frame); frame = 0; };
+    const update = () => {
+      frame = 0;
+      if (document.hidden || reduced.matches || coarse.matches) return;
+      x += (targetX - x) * 0.08;
+      y += (targetY - y) * 0.08;
+      container.style.setProperty('--mouse-x', `${x}px`);
+      container.style.setProperty('--mouse-y', `${y}px`);
+      if (Math.abs(targetX - x) + Math.abs(targetY - y) > 0.001) frame = requestAnimationFrame(update);
     };
-    checkMobile();
-    window.addEventListener('resize', checkMobile);
-
+    const move = (event: MouseEvent) => {
+      if (document.hidden || reduced.matches || coarse.matches) return;
+      const bounds = container.getBoundingClientRect();
+      if (bounds.bottom <= 0 || bounds.top >= window.innerHeight) return;
+      targetX = (event.clientX / window.innerWidth - 0.5) * 2;
+      targetY = (event.clientY / window.innerHeight - 0.5) * 2;
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    const reset = () => {
+      stop(); x = y = targetX = targetY = 0;
+      container.style.setProperty('--mouse-x', '0px');
+      container.style.setProperty('--mouse-y', '0px');
+    };
+    window.addEventListener('mousemove', move, { passive: true });
+    document.addEventListener('visibilitychange', reset);
+    reduced.addEventListener('change', reset);
+    coarse.addEventListener('change', reset);
     return () => {
-      motionQuery.removeEventListener('change', handleMotionChange);
-      window.removeEventListener('resize', checkMobile);
+      stop();
+      window.removeEventListener('mousemove', move);
+      document.removeEventListener('visibilitychange', reset);
+      reduced.removeEventListener('change', reset);
+      coarse.removeEventListener('change', reset);
     };
-  }, []);
+  }, [enableMouse]);
 
-  // Subtle Smooth Camera Parallax for Background Depth (No cursor dot / follower)
-  useEffect(() => {
-    if (!enableMouse || isReducedMotion || isMobile) return;
-
-    let targetX = 0;
-    let targetY = 0;
-    let currentX = 0;
-    let currentY = 0;
-    let animationFrameId: number;
-
-    const handleMouseMove = (e: MouseEvent) => {
-      const { innerWidth, innerHeight } = window;
-      targetX = (e.clientX / innerWidth - 0.5) * 2;
-      targetY = (e.clientY / innerHeight - 0.5) * 2;
-    };
-
-    const updateSmoothMouse = () => {
-      currentX += (targetX - currentX) * 0.04;
-      currentY += (targetY - currentY) * 0.04;
-      setMousePos({ x: currentX, y: currentY });
-      animationFrameId = requestAnimationFrame(updateSmoothMouse);
-    };
-
-    window.addEventListener('mousemove', handleMouseMove, { passive: true });
-    animationFrameId = requestAnimationFrame(updateSmoothMouse);
-
-    return () => {
-      window.removeEventListener('mousemove', handleMouseMove);
-      cancelAnimationFrame(animationFrameId);
-    };
-  }, [enableMouse, isReducedMotion, isMobile]);
-
-  // Parallax Depth calculations
-  const pStrength = isReducedMotion || isMobile ? 0 : parallaxStrength * intensity;
-  const transDistant = `translate3d(${mousePos.x * 6 * pStrength}px, ${mousePos.y * 4 * pStrength}px, 0)`;
-  const transAmbient = `translate3d(${mousePos.x * 12 * pStrength}px, ${mousePos.y * 8 * pStrength}px, 0)`;
-  const transMist = `translate3d(${mousePos.x * 18 * pStrength}px, ${mousePos.y * 12 * pStrength}px, 0)`;
-  const transForeground = `translate3d(${mousePos.x * 24 * pStrength}px, ${mousePos.y * 16 * pStrength}px, 0)`;
+  const strength = parallaxStrength * intensity;
+  const transform = (x: number, y: number) => `translate3d(calc(var(--mouse-x, 0px) * ${x * strength}), calc(var(--mouse-y, 0px) * ${y * strength}), 0)`;
+  const transDistant = transform(6, 4);
+  const transAmbient = transform(12, 8);
+  const transMist = transform(18, 12);
+  const transForeground = transform(24, 16);
 
   return (
     <div
       ref={containerRef}
-      className="absolute inset-0 overflow-hidden pointer-events-none z-0 select-none"
+      className="dom-atmosphere absolute inset-0 overflow-hidden pointer-events-none z-0 select-none"
       aria-hidden="true"
     >
       {/* CAMADA 1: Fotografia Noturna do Restaurante Japonês (Ambiente Vivo, Madeira Escura e Luz Âmbar) */}
@@ -81,11 +70,11 @@ export const JapaneseAtmosphere = ({
         className="absolute inset-0 transition-transform duration-300 ease-out will-change-transform scale-105"
         style={{ transform: transDistant }}
       >
-        <img
+        <ResponsiveImage
           src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=2000&q=85"
           alt="Ambiente noturno acolhedor e sofisticado do DOM Gastronomia"
           className="w-full h-full object-cover object-center filter brightness-[0.55] contrast-[1.25] saturate-[1.20]"
-          loading="eager"
+          loading="eager" fetchPriority="high" sizes="100vw"
         />
 
         {/* Overlays Preto Quente (#070503 e #100502) com Clareza Central e Contraste nas Bordas */}

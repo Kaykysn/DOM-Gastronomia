@@ -1,3 +1,4 @@
+import { ResponsiveImage } from '../common/ResponsiveImage';
 import type { Product } from '../../types';
 import { ArrowUpRight } from 'lucide-react';
 import { handleImageError } from '../../utils/productImage';
@@ -40,7 +41,7 @@ export const ProductCard = ({ product, onSelect }: ProductCardProps) => {
         {/* Circular / Refined Framed Dish Image with Warm Shadow */}
         <div className="flex items-center justify-center my-5">
           <div className="w-28 h-28 sm:w-32 sm:h-32 rounded-full overflow-hidden border border-[#FFF6E6]/15 p-1 bg-[#100A06] shadow-xl group-hover:border-[#FF8963]/50 transition-all duration-500">
-            <img
+            <ResponsiveImage sizes="128px"
               src={product.image}
               alt={product.name}
               className="w-full h-full object-cover rounded-full filter brightness-95 contrast-[1.05] group-hover:scale-104 group-hover:brightness-105 transition-transform duration-500"

@@ -31,6 +31,8 @@ export function resolveProductImage(
 export function handleImageError(event: React.SyntheticEvent<HTMLImageElement>): void {
   const img = event.currentTarget;
   if (img.getAttribute('src') !== PLACEHOLDER_IMAGE) {
+    img.removeAttribute('srcset');
+    img.removeAttribute('sizes');
     img.src = PLACEHOLDER_IMAGE;
   }
 }
