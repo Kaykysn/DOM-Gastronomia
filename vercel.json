@@ -14,9 +14,15 @@
     { "source": "/admin/:path*", "headers": [
       { "key": "Cache-Control", "value": "no-store" },
       { "key": "X-Robots-Tag", "value": "noindex, nofollow" }
+    ] },
+    { "source": "/api/:path*", "headers": [
+      { "key": "Cache-Control", "value": "no-store" },
+      { "key": "CDN-Cache-Control", "value": "no-store" },
+      { "key": "Vercel-CDN-Cache-Control", "value": "no-store" }
     ] }
   ],
   "rewrites": [
+    { "source": "/api/:path*", "destination": "https://dom-gastronomia.onrender.com/api/:path*" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
 }
